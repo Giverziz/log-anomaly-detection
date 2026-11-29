@@ -1,0 +1,12 @@
+              precision    recall  f1-score   support
+
+      Normal     0.9983    1.0000    0.9992      9549
+     Anomaly     1.0000    0.9645    0.9819       451
+
+    accuracy                         0.9984     10000
+   macro avg     0.9992    0.9823    0.9906     10000
+weighted avg     0.9984    0.9984    0.9984     10000
+
+Accuracy: 0.9984
+Total errors: 16
+Unseen messages: 8733
