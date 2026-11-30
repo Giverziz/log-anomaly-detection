@@ -1,3 +1,4 @@
+from datetime import datetime
 
 from typing import Literal, Annotated
 
@@ -47,12 +48,10 @@ class BatchPredictionRequest(BaseModel):
 
 
 class BatchPredictionResponse(BaseModel):
+    session_id: int = Field(gt=0)
     total: int = Field(ge=0)
-
     normal_count: int = Field(ge=0)
-
     anomaly_count: int = Field(ge=0)
-
     results: list[PredictionResponse]
 
 
@@ -75,3 +74,43 @@ class HealthResponse(BaseModel):
 
 class FilePredictionResponse(BatchPredictionResponse):
     filename: str
+
+class SinglePredictionResponse(PredictionResponse):
+    session_id: int = Field(gt=0)
+
+
+class AnalysisSessionResponse(BaseModel):
+    id: int
+    source_type: Literal["single", "batch", "file"]
+    filename: str | None
+    created_at: datetime
+    total_count: int = Field(ge=0)
+    normal_count: int = Field(ge=0)
+    anomaly_count: int = Field(ge=0)
+
+    model_config = {"from_attributes": True}
+
+
+class LogEntryResponse(PredictionResponse):
+    id: int
+
+    model_config = {"from_attributes": True}
+
+
+class AnalysisSessionDetailResponse(AnalysisSessionResponse):
+    log_entries: list[LogEntryResponse]
+
+
+class HistoryResponse(BaseModel):
+    total_sessions: int = Field(ge=0)
+    limit: int
+    offset: int
+    sessions: list[AnalysisSessionResponse]
+
+
+class StatisticsResponse(BaseModel):
+    total_sessions: int = Field(ge=0)
+    total_messages: int = Field(ge=0)
+    normal_count: int = Field(ge=0)
+    anomaly_count: int = Field(ge=0)
+    anomaly_rate: float = Field(ge=0, le=100)

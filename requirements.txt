@@ -7,3 +7,7 @@ sqlalchemy
 joblib
 python-multipart
 jinja2
+
+psycopg[binary]
+
+python-dotenv

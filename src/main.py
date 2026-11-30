@@ -1,6 +1,5 @@
 
 from contextlib import asynccontextmanager
-
 from pathlib import Path
 
 from fastapi import (
@@ -8,17 +7,26 @@ from fastapi import (
     Request,
     UploadFile,
     File,
-    HTTPException
+    HTTPException,
+    Depends,
+    Query,
+    Path as PathParam
 )
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from src.schemas import (
     PredictionRequest,
-    PredictionResponse,
+    SinglePredictionResponse,
     BatchPredictionRequest,
     BatchPredictionResponse,
     ModelInfoResponse,
     HealthResponse,
-    FilePredictionResponse
+    FilePredictionResponse,
+    HistoryResponse,
+    AnalysisSessionDetailResponse,
+    StatisticsResponse
 )
 
 from src.services.anomaly_detector import AnomalyDetector
@@ -29,15 +37,32 @@ from src.services.log_parser import (
     ALLOWED_EXTENSIONS
 )
 
+from src.db.database import engine, get_db
+
+from src.db.repository import (
+    save_analysis,
+    get_history,
+    get_session_details,
+    get_statistics,
+    count_sessions
+)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.detector = AnomalyDetector()
 
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+
+    print("Подключение к PostgreSQL установлено.")
     print("Система анализа журналов запущена.")
 
-    yield
-
-    print("Система анализа журналов остановлена.")
+    try:
+        yield
+    finally:
+        engine.dispose()
+        print("Система анализа журналов остановлена.")
 
 
 app = FastAPI(
@@ -46,7 +71,7 @@ app = FastAPI(
         "Система интеллектуального анализа журналов "
         "событий программных систем для обнаружения аномалий"
     ),
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan
 )
 
@@ -55,7 +80,7 @@ app = FastAPI(
 def root():
     return {
         "name": "Log Anomaly Detection System",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "status": "running",
         "documentation": "/docs"
     }
@@ -67,10 +92,20 @@ def root():
     tags=["System"]
 )
 def health(request: Request):
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="База данных недоступна."
+        )
+
     return {
         "status": "ok",
         "model_loaded": hasattr(
-            request.app.state, "detector"
+            request.app.state,
+            "detector"
         )
     }
 
@@ -82,22 +117,38 @@ def health(request: Request):
 )
 def model_info(request: Request):
     detector = request.app.state.detector
-
     return detector.get_model_info()
 
 
 @app.post(
     "/api/predict",
-    response_model=PredictionResponse,
+    response_model=SinglePredictionResponse,
     tags=["Prediction"]
 )
 def predict(
     data: PredictionRequest,
-    request: Request
+    request: Request,
+    db: Session = Depends(get_db)
 ):
     detector = request.app.state.detector
+    result = detector.predict(data.message)
 
-    return detector.predict(data.message)
+    try:
+        session = save_analysis(
+            db=db,
+            source_type="single",
+            results=[result]
+        )
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Не удалось сохранить результаты анализа."
+        )
+
+    return {
+        "session_id": session.id,
+        **result
+    }
 
 
 @app.post(
@@ -107,24 +158,31 @@ def predict(
 )
 def predict_batch(
     data: BatchPredictionRequest,
-    request: Request
+    request: Request,
+    db: Session = Depends(get_db)
 ):
     detector = request.app.state.detector
-
     results = detector.predict_batch(data.messages)
 
-    anomaly_count = sum(
-        result["is_anomaly"]
-        for result in results
-    )
+    try:
+        session = save_analysis(
+            db=db,
+            source_type="batch",
+            results=results
+        )
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Не удалось сохранить результаты анализа."
+        )
 
     return {
-        "total": len(results),
-        "normal_count": len(results) - anomaly_count,
-        "anomaly_count": anomaly_count,
+        "session_id": session.id,
+        "total": session.total_count,
+        "normal_count": session.normal_count,
+        "anomaly_count": session.anomaly_count,
         "results": results
     }
-
 
 
 @app.post(
@@ -134,11 +192,18 @@ def predict_batch(
 )
 def upload_file(
     request: Request,
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db)
 ):
     filename = file.filename or ""
 
     try:
+        if len(filename) > 255:
+            raise HTTPException(
+                status_code=400,
+                detail="Слишком длинное имя файла."
+            )
+
         extension = Path(filename).suffix.lower()
 
         if extension not in ALLOWED_EXTENSIONS:
@@ -157,7 +222,6 @@ def upload_file(
 
         try:
             messages = parse_log_file(content)
-
         except ValueError as error:
             raise HTTPException(
                 status_code=400,
@@ -165,21 +229,108 @@ def upload_file(
             ) from error
 
         detector = request.app.state.detector
-
         results = detector.predict_batch(messages)
 
-        anomaly_count = sum(
-            result["is_anomaly"]
-            for result in results
-        )
+        try:
+            session = save_analysis(
+                db=db,
+                source_type="file",
+                results=results,
+                filename=filename
+            )
+        except SQLAlchemyError:
+            raise HTTPException(
+                status_code=503,
+                detail="Не удалось сохранить результаты анализа."
+            )
 
         return {
+            "session_id": session.id,
             "filename": filename,
-            "total": len(results),
-            "normal_count": len(results) - anomaly_count,
-            "anomaly_count": anomaly_count,
+            "total": session.total_count,
+            "normal_count": session.normal_count,
+            "anomaly_count": session.anomaly_count,
             "results": results
         }
 
     finally:
         file.file.close()
+
+
+@app.get(
+    "/api/history",
+    response_model=HistoryResponse,
+    tags=["History"]
+)
+def history(
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db)
+):
+    try:
+        sessions = get_history(
+            db=db,
+            limit=limit,
+            offset=offset
+        )
+
+        total_sessions = count_sessions(db)
+
+        return {
+            "total_sessions": total_sessions,
+            "limit": limit,
+            "offset": offset,
+            "sessions": sessions
+        }
+
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Не удалось получить историю анализа."
+        )
+
+
+@app.get(
+    "/api/history/{session_id}",
+    response_model=AnalysisSessionDetailResponse,
+    tags=["History"]
+)
+def history_details(
+    session_id: int = PathParam(gt=0),
+    db: Session = Depends(get_db)
+):
+    try:
+        session = get_session_details(
+            db=db,
+            session_id=session_id
+        )
+
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Не удалось получить данные сеанса."
+        )
+
+    if session is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Сеанс анализа не найден."
+        )
+
+    return session
+
+
+@app.get(
+    "/api/statistics",
+    response_model=StatisticsResponse,
+    tags=["Statistics"]
+)
+def statistics(db: Session = Depends(get_db)):
+    try:
+        return get_statistics(db)
+
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Не удалось получить статистику."
+        )
