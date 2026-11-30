@@ -1,0 +1,1063 @@
+:root {
+    --sidebar-width: 260px;
+    --sidebar-bg: #111827;
+    --sidebar-text: #94a3b8;
+    --primary: #2563eb;
+    --background: #f1f5f9;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --danger: #dc2626;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
+}
+
+
+/* Основная структура */
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-layout {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+
+/* Боковая панель */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+    overflow-y: auto;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 32px;
+    color: white;
+    text-decoration: none;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary);
+    border-radius: 12px;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.brand-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.brand-subtitle {
+    font-size: 11px;
+    color: var(--sidebar-text);
+}
+
+.sidebar-label {
+    padding: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--sidebar-text);
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 20px;
+}
+
+.sidebar-nav .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 12px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+.sidebar-nav .nav-item i {
+    font-size: 18px;
+}
+
+.sidebar-nav .nav-item:hover {
+    background: #1f2937;
+    color: white;
+}
+
+.sidebar-nav .nav-item.active {
+    background: var(--primary);
+    color: white;
+}
+
+.sidebar-nav .external-icon {
+    margin-left: auto;
+    font-size: 12px !important;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 16px 8px 0;
+    border-top: 1px solid #334155;
+}
+
+.system-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cbd5e1;
+    font-size: 12px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+.status-dot.online {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+}
+
+.status-dot.offline {
+    background: #ef4444;
+}
+
+.version-label {
+    color: var(--sidebar-text);
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+
+/* Верхняя панель */
+
+.topbar {
+    min-height: 72px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.topbar-title {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.topbar-model {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* Основное содержимое */
+
+.main-content {
+    padding: 32px;
+    flex: 1;
+}
+
+.page-heading {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.page-description {
+    color: var(--muted);
+    margin-bottom: 28px;
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+}
+
+.panel-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.main-footer {
+    padding: 20px 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* Адаптивность */
+
+@media (max-width: 900px) {
+     :root {
+        --sidebar-width: 76px;
+    }
+    .sidebar {
+        padding: 20px 10px;
+    }
+    .brand {
+        padding: 0 0 24px;
+        justify-content: center;
+    }
+    .brand>div:last-child,
+    .sidebar-label,
+    .sidebar-nav .nav-item span,
+    .sidebar-nav .external-icon,
+    .sidebar-footer {
+        display: none;
+    }
+    .sidebar-nav .nav-item {
+        justify-content: center;
+    }
+    .main-content {
+        padding: 20px;
+    }
+    .topbar {
+        padding: 16px 20px;
+    }
+    .topbar-model {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 14px;
+    }
+    .panel {
+        padding: 16px;
+    }
+    .page-heading {
+        font-size: 22px;
+    }
+}
+
+
+/* Страница анализа журналов */
+
+.log-input {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    resize: vertical;
+    background: #f8fafc;
+    border-color: var(--border);
+}
+
+.log-input:focus {
+    background: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.nav-tabs .nav-link {
+    color: var(--muted);
+    font-weight: 500;
+    padding: 12px 16px;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.result-output {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 0;
+}
+
+
+/* Загрузка файлов */
+
+.file-upload-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 200px;
+    padding: 32px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.file-upload-area:hover {
+    background: #eff6ff;
+    border-color: var(--primary);
+}
+
+.upload-icon {
+    font-size: 42px;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.file-info>i {
+    font-size: 28px;
+    color: var(--primary);
+}
+
+
+/* =========================================
+   Результаты классификации
+   ========================================= */
+
+.result-stat-card {
+    height: 100%;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.result-stat-card>i {
+    display: inline-block;
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.result-stat-label {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.result-stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.result-distribution {
+    height: 12px;
+    border-radius: 8px;
+    background-color: #e2e8f0;
+}
+
+.result-table {
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.result-table thead th {
+    padding: 14px 12px;
+    background: #f8fafc;
+    color: #64748b;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.result-table tbody td {
+    padding: 16px 12px;
+    border-bottom-color: #e2e8f0;
+}
+
+.result-message {
+    font-family: monospace;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    min-width: 220px;
+}
+
+.classification-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.classification-normal {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.classification-anomaly {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.probability-progress {
+    height: 7px;
+    min-width: 110px;
+    background: #e2e8f0;
+    border-radius: 5px;
+}
+
+
+/* =========================================
+   Дашборд
+   ========================================= */
+
+.dashboard-stat-card {
+    padding: 24px;
+}
+
+.dashboard-stat-card>i {
+    display: inline-block;
+    font-size: 26px;
+    margin-bottom: 16px;
+}
+
+.dashboard-stat-card .result-stat-value {
+    font-size: 34px;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+
+/* Распределение событий */
+
+.dashboard-distribution {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 32px;
+    padding: 16px 0;
+}
+
+.dashboard-chart-wrapper {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    max-width: 100%;
+    flex-shrink: 0;
+}
+
+.dashboard-chart-wrapper canvas {
+    display: block;
+}
+
+.dashboard-chart-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+    width: 65%;
+}
+
+.dashboard-chart-value {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+}
+
+.dashboard-chart-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+
+/* Легенда диаграммы */
+
+.dashboard-chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+    min-width: 180px;
+    max-width: 280px;
+}
+
+.dashboard-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.dashboard-legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dashboard-legend-item strong {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+
+/* Информация о модели */
+
+.dashboard-model-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.dashboard-model-row>span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.dashboard-model-row>strong {
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+
+/* Последние сеансы анализа */
+
+#dashboard-history-body td {
+    vertical-align: middle;
+}
+
+.dashboard-session-date {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.dashboard-session-source {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-session-rate {
+    min-width: 100px;
+}
+
+.dashboard-session-rate .progress {
+    height: 6px;
+    margin-top: 6px;
+    background: var(--border);
+}
+
+
+/* Адаптивность дашборда */
+
+@media (max-width: 1200px) {
+    .dashboard-distribution {
+        gap: 24px;
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard-stat-card {
+        padding: 18px;
+    }
+    .dashboard-stat-card .result-stat-value {
+        font-size: 28px;
+    }
+    .dashboard-chart-wrapper {
+        width: 200px;
+        height: 200px;
+    }
+    .dashboard-chart-value {
+        font-size: 24px;
+    }
+    .dashboard-chart-legend {
+        min-width: 0;
+        width: 100%;
+        flex-basis: 100%;
+    }
+    .dashboard-model-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* ========================================
+   Страница истории анализов
+   ======================================== */
+
+
+/* Статистические карточки */
+
+.history-stat-card {
+    padding: 24px;
+}
+
+.history-stat-icon {
+    display: block;
+    font-size: 26px;
+    margin-bottom: 16px;
+}
+
+.history-stat-label {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.history-stat-value {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+
+/* Таблица истории */
+
+.history-table {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.history-table thead th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.history-table tbody td {
+    padding: 16px 12px;
+    font-size: 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.history-table tbody tr:hover td {
+    background-color: #f8fafc;
+}
+
+.history-session-id {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.history-session-date {
+    white-space: nowrap;
+}
+
+.history-source-name {
+    font-weight: 500;
+}
+
+.history-filename {
+    display: block;
+    max-width: 220px;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+
+/* Доля аномальных событий */
+
+.history-session-rate {
+    min-width: 120px;
+}
+
+.history-session-rate .progress {
+    height: 6px;
+    margin-top: 6px;
+    background-color: #e2e8f0;
+}
+
+.history-session-rate .progress-bar {
+    background-color: #dc3545;
+}
+
+
+/* Пагинация */
+
+.history-pagination-container {
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+#history-pagination {
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+#history-pagination .page-link {
+    min-width: 34px;
+    text-align: center;
+    border-radius: 6px;
+}
+
+#history-pagination .page-item.active .page-link {
+    background-color: #2563eb;
+    border-color: #2563eb;
+}
+
+#history-pagination .page-item.disabled .page-link {
+    color: #94a3b8;
+    background-color: #f8fafc;
+}
+
+
+/* Пустое состояние */
+
+.history-empty-icon {
+    display: inline-block;
+    font-size: 48px;
+    color: #94a3b8;
+}
+
+
+/* Адаптивность страницы истории */
+
+@media (max-width: 768px) {
+    .history-table {
+        min-width: 900px;
+    }
+    .history-pagination-container {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .history-stat-card {
+        padding: 18px;
+    }
+    .history-stat-value {
+        font-size: 28px;
+    }
+    .history-stat-icon {
+        font-size: 22px;
+        margin-bottom: 12px;
+    }
+}
+
+
+/* =========================================
+   Страница подробностей сеанса анализа
+   ========================================= */
+
+
+/* Статистические карточки */
+
+.session-stat-card {
+    padding: 24px;
+}
+
+.session-stat-icon {
+    font-size: 26px;
+    line-height: 1;
+    margin-bottom: 20px;
+}
+
+.session-stat-label {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.session-stat-value {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+
+/* Информация о сеансе */
+
+.session-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+.session-info-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.session-info-row span {
+    color: #64748b;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.session-info-row strong {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* Распределение событий */
+
+.session-distribution {
+    padding: 24px 0 8px;
+}
+
+.session-distribution-bar {
+    height: 24px;
+    border-radius: 8px;
+    background-color: #e2e8f0;
+    margin-bottom: 28px;
+    overflow: hidden;
+}
+
+.session-distribution-bar .progress-bar {
+    transition: width 0.4s ease;
+}
+
+.session-legend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    font-size: 14px;
+}
+
+.session-legend-row i {
+    font-size: 12px;
+}
+
+.session-legend-row strong {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* Поиск и фильтрация */
+
+#session-details .form-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+}
+
+#session-details .input-group-text {
+    background-color: #f8fafc;
+    color: #64748b;
+}
+
+
+/* Таблица результатов анализа */
+
+.session-results-table {
+    width: 100%;
+    min-width: 760px;
+    font-size: 14px;
+}
+
+.session-results-table thead th {
+    padding: 16px 12px;
+    background-color: #f8fafc;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.session-results-table tbody td {
+    padding: 18px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.session-results-table tbody tr:hover td {
+    background-color: #f8fafc;
+}
+
+.session-results-table th:first-child {
+    width: 60px;
+}
+
+.session-results-table th:nth-child(3) {
+    width: 150px;
+}
+
+.session-results-table th:nth-child(4) {
+    width: 200px;
+}
+
+
+/* Текст сообщения журнала */
+
+.session-log-message {
+    font-family: SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* Статусы классификации */
+
+.session-result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.session-result-normal {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.session-result-anomaly {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+
+/* Оценка аномалии */
+
+.session-score {
+    min-width: 120px;
+}
+
+.session-score-value {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.session-score .progress {
+    height: 6px;
+    background-color: #e2e8f0;
+    border-radius: 4px;
+}
+
+
+/* Пустое состояние */
+
+.session-empty-icon {
+    display: inline-block;
+    font-size: 48px;
+    color: #94a3b8;
+}
+
+
+/* Адаптивность страницы */
+
+@media (max-width: 576px) {
+    .session-stat-card {
+        padding: 18px;
+    }
+    .session-stat-icon {
+        font-size: 22px;
+        margin-bottom: 12px;
+    }
+    .session-stat-value {
+        font-size: 28px;
+    }
+    .session-info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .session-info-row strong {
+        text-align: left;
+    }
+    .session-legend-row {
+        font-size: 13px;
+    }
+    .session-distribution-bar {
+        height: 18px;
+    }
+}
+
+
+/* Уменьшение анимации по настройкам пользователя */
+
+@media (prefers-reduced-motion: reduce) {
+    .session-distribution-bar .progress-bar {
+        transition: none;
+    }
+}

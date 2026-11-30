@@ -2,6 +2,10 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
 from fastapi import (
     FastAPI,
     Request,
@@ -75,8 +79,20 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+BASE_DIR = Path(__file__).resolve().parent
 
-@app.get("/", tags=["System"])
+templates = Jinja2Templates(
+    directory=str(BASE_DIR / "templates")
+)
+
+app.mount(
+    "/static",
+    StaticFiles(directory=str(BASE_DIR / "static")),
+    name="static"
+)
+
+
+@app.get("/api", tags=["System"])
 def root():
     return {
         "name": "Log Anomaly Detection System",
@@ -334,3 +350,69 @@ def statistics(db: Session = Depends(get_db)):
             status_code=503,
             detail="Не удалось получить статистику."
         )
+
+@app.get(
+    "/",
+    response_class=HTMLResponse,
+    include_in_schema=False
+)
+def dashboard_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard.html",
+        context={
+            "active_page": "dashboard",
+            "page_title": "Дашборд"
+        }
+    )
+
+
+@app.get(
+    "/analysis",
+    response_class=HTMLResponse,
+    include_in_schema=False
+)
+def analysis_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="analysis.html",
+        context={
+            "active_page": "analysis",
+            "page_title": "Анализ журналов"
+        }
+    )
+
+
+@app.get(
+    "/history",
+    response_class=HTMLResponse,
+    include_in_schema=False
+)
+def history_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="history.html",
+        context={
+            "active_page": "history",
+            "page_title": "История анализов"
+        }
+    )
+
+@app.get(
+    "/history/{session_id}",
+    response_class=HTMLResponse,
+    include_in_schema=False
+)
+def session_details_page(
+    request: Request,
+    session_id: int = PathParam(gt=0)
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="session_details.html",
+        context={
+            "active_page": "history",
+            "page_title": f"Сеанс №{session_id}",
+            "session_id": session_id
+        }
+    )

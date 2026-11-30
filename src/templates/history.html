@@ -1,0 +1,240 @@
+{% extends "base.html" %} {% block content %}
+
+<!-- Заголовок страницы -->
+<div class="d-flex flex-wrap justify-content-between
+            align-items-start gap-3 mb-4">
+
+    <div>
+        <h1 class="page-heading">История анализов</h1>
+
+        <p class="page-description mb-0">
+            Просмотр сохранённых результатов анализа журналов.
+        </p>
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <button id="history-refresh" class="btn btn-outline-secondary" type="button">
+
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Обновить
+
+        </button>
+
+        <a href="/analysis" class="btn btn-primary">
+
+            <i class="bi bi-search me-1"></i> Новый анализ
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- Индикатор загрузки -->
+<div id="history-loading" class="d-flex align-items-center gap-2
+            text-secondary mb-3">
+
+    <div class="spinner-border spinner-border-sm" role="status">
+    </div>
+
+    <span>Загрузка истории...</span>
+
+</div>
+
+
+<!-- Сообщение об ошибке -->
+<div id="history-error" class="alert alert-danger d-none" role="alert">
+</div>
+
+
+<!-- Общая статистика -->
+<div class="row g-3 mb-4">
+
+    <div class="col-12 col-md-6">
+
+        <div class="panel history-stat-card h-100">
+
+            <i class="bi bi-collection text-primary
+                      history-stat-icon"></i>
+
+            <div class="history-stat-label">
+                Всего сеансов
+            </div>
+
+            <div id="history-total-sessions" class="history-stat-value text-primary">
+                —
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-12 col-md-6">
+
+        <div class="panel history-stat-card h-100">
+
+            <i class="bi bi-file-earmark-text
+                      text-primary history-stat-icon"></i>
+
+            <div class="history-stat-label">
+                Обработано сообщений
+            </div>
+
+            <div id="history-total-messages" class="history-stat-value">
+                —
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Таблица истории -->
+<div class="panel">
+
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-3">
+
+        <h2 class="panel-title mb-0">
+            Сеансы анализа
+        </h2>
+
+        <div class="d-flex align-items-center gap-2">
+
+            <label for="history-page-size" class="text-secondary small">
+
+                Записей на странице:
+
+            </label>
+
+            <select id="history-page-size" class="form-select form-select-sm w-auto">
+
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <!-- Таблица сеансов -->
+    <div class="table-responsive">
+
+        <table class="table align-middle history-table">
+
+            <thead>
+
+                <tr>
+
+                    <th scope="col">Сеанс</th>
+
+                    <th scope="col">Дата и время</th>
+
+                    <th scope="col">Источник</th>
+
+                    <th scope="col">Сообщения</th>
+
+                    <th scope="col">Нормальные</th>
+
+                    <th scope="col">Аномальные</th>
+
+                    <th scope="col">Доля аномалий</th>
+
+                    <th scope="col">Действие</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="history-table-body">
+
+                <tr>
+
+                    <td colspan="8" class="text-center text-secondary py-4">
+
+                        Загрузка истории...
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Пустая история -->
+    <div id="history-empty" class="text-center py-5 d-none">
+
+        <i class="bi bi-clock-history
+                  history-empty-icon"></i>
+
+        <h3 class="h5 mt-3">
+            История анализов пуста
+        </h3>
+
+        <p class="text-secondary">
+
+            Выполните первый анализ журналов, чтобы результаты появились здесь.
+
+        </p>
+
+        <a href="/analysis" class="btn btn-primary">
+
+            <i class="bi bi-search me-1"></i> Выполнить анализ
+
+        </a>
+
+    </div>
+
+
+    <!-- Пагинация -->
+    <div id="history-pagination-container" class="history-pagination-container
+                d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mt-3">
+
+        <div id="history-page-info" class="text-secondary small" aria-live="polite">
+
+            Показано записей: —
+
+        </div>
+
+        <nav aria-label="Навигация по истории анализов">
+
+            <ul id="history-pagination" class="pagination pagination-sm mb-0">
+
+            </ul>
+
+        </nav>
+
+    </div>
+
+</div>
+
+
+<!-- Время обновления -->
+<div class="text-end text-secondary small mt-3">
+
+    Последнее обновление:
+
+    <span id="history-updated-at">—</span>
+
+</div>
+
+{% endblock %} {% block scripts %}
+
+<script src="{{ url_for('static', path='/js/history.js') }}">
+</script>
+
+{% endblock %}

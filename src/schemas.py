@@ -5,9 +5,8 @@ from typing import Literal, Annotated
 from pydantic import (
     BaseModel,
     Field,
-    StringConstraints
+    StringConstraints,
 )
-
 
 LogMessage = Annotated[
     str,

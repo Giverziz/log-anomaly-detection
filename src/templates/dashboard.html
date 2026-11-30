@@ -1,0 +1,357 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="page-heading">Обзор системы</h1>
+        <p class="page-description mb-0">
+            Мониторинг результатов интеллектуального анализа системных журналов.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" id="dashboard-refresh">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Обновить
+        </button>
+
+        <a href="/analysis" class="btn btn-primary">
+            <i class="bi bi-search me-2"></i>
+            Новый анализ
+        </a>
+    </div>
+</div>
+
+<!-- Сообщение об ошибке -->
+
+<div id="dashboard-error"
+     class="alert alert-danger d-none"
+     role="alert">
+</div>
+
+<!-- Индикатор загрузки -->
+
+<div id="dashboard-loading"
+     class="text-secondary mb-3"
+     role="status">
+
+    <span class="spinner-border spinner-border-sm me-2"></span>
+    Загрузка данных...
+
+</div>
+
+<!-- Карточки общей статистики -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="panel dashboard-stat-card h-100">
+
+            <i class="bi bi-collection text-primary"></i>
+
+            <div class="result-stat-label">
+                Всего сеансов
+            </div>
+
+            <div class="result-stat-value text-primary"
+                 id="dashboard-total-sessions">
+                —
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="panel dashboard-stat-card h-100">
+
+            <i class="bi bi-file-earmark-text text-primary"></i>
+
+            <div class="result-stat-label">
+                Обработано сообщений
+            </div>
+
+            <div class="result-stat-value"
+                 id="dashboard-total-messages">
+                —
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="panel dashboard-stat-card h-100">
+
+            <i class="bi bi-check-circle text-success"></i>
+
+            <div class="result-stat-label">
+                Нормальные события
+            </div>
+
+            <div class="result-stat-value text-success"
+                 id="dashboard-normal-count">
+                —
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="panel dashboard-stat-card h-100">
+
+            <i class="bi bi-exclamation-triangle text-danger"></i>
+
+            <div class="result-stat-label">
+                Аномальные события
+            </div>
+
+            <div class="result-stat-value text-danger"
+                 id="dashboard-anomaly-count">
+                —
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Диаграмма и информация о модели -->
+
+<div class="row g-3 mb-4">
+
+    <!-- Распределение событий -->
+
+    <div class="col-12 col-xl-7">
+        <div class="panel h-100">
+
+            <h2 class="panel-title">
+                Распределение событий
+            </h2>
+
+            <div class="dashboard-distribution">
+
+                <div class="dashboard-chart-wrapper">
+
+                    <canvas id="events-chart"
+                            role="img"
+                            aria-label="Распределение нормальных и аномальных событий">
+                    </canvas>
+
+                    <div class="dashboard-chart-center">
+
+                        <div id="dashboard-anomaly-rate"
+                             class="dashboard-chart-value">
+                            —
+                        </div>
+
+                        <div class="dashboard-chart-label">
+                            Доля аномалий
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="dashboard-chart-legend">
+
+                    <div class="dashboard-legend-item">
+
+                        <span class="dashboard-legend-dot bg-success"></span>
+
+                        <span>Нормальные</span>
+
+                        <strong id="dashboard-normal-percent">
+                            —
+                        </strong>
+
+                    </div>
+
+                    <div class="dashboard-legend-item">
+
+                        <span class="dashboard-legend-dot bg-danger"></span>
+
+                        <span>Аномальные</span>
+
+                        <strong id="dashboard-anomaly-percent">
+                            —
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div id="dashboard-chart-empty"
+                 class="text-center text-secondary mt-3 d-none">
+
+                Пока нет данных для построения диаграммы.
+
+            </div>
+
+            <div id="dashboard-chart-error"
+                 class="text-center text-secondary mt-3 d-none">
+
+                Диаграмма недоступна.
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Информация о модели -->
+
+    <div class="col-12 col-xl-5">
+        <div class="panel h-100">
+
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+
+                <h2 class="panel-title mb-0">
+                    Информация о модели
+                </h2>
+
+                <span id="dashboard-model-status"
+                      class="badge text-bg-secondary">
+                    Проверка...
+                </span>
+
+            </div>
+
+            <div class="dashboard-model-row">
+
+                <span>Алгоритм</span>
+
+                <strong id="dashboard-model-name">
+                    —
+                </strong>
+
+            </div>
+
+            <div class="dashboard-model-row">
+
+                <span>Векторизация</span>
+
+                <strong id="dashboard-vectorizer">
+                    —
+                </strong>
+
+            </div>
+
+            <div class="dashboard-model-row">
+
+                <span>Количество признаков</span>
+
+                <strong id="dashboard-feature-count">
+                    —
+                </strong>
+
+            </div>
+
+            <div class="dashboard-model-row">
+
+                <span>Количество классов</span>
+
+                <strong id="dashboard-class-count">
+                    —
+                </strong>
+
+            </div>
+
+            <div class="dashboard-model-row">
+
+                <span>Тип обучения</span>
+
+                <strong>С учителем</strong>
+
+            </div>
+
+            <div class="alert alert-light border mt-3 mb-0 small">
+
+                <i class="bi bi-info-circle me-2"></i>
+
+                Модель классифицирует отдельные сообщения журналов
+                на нормальные и потенциально аномальные.
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Последние сеансы анализа -->
+
+<div class="panel">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+        <h2 class="panel-title mb-0">
+            Последние сеансы анализа
+        </h2>
+
+        <a href="/history" class="btn btn-outline-primary btn-sm">
+
+            Вся история
+
+            <i class="bi bi-arrow-right ms-2"></i>
+
+        </a>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table result-table align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Сеанс</th>
+                    <th>Дата и время</th>
+                    <th>Источник</th>
+                    <th>Сообщения</th>
+                    <th>Нормальные</th>
+                    <th>Аномальные</th>
+                    <th>Доля аномалий</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+
+            <tbody id="dashboard-history-body">
+
+                <tr>
+                    <td colspan="8"
+                        class="text-center text-secondary py-4">
+
+                        Загрузка истории...
+
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="text-end text-secondary small mt-3">
+
+    Последнее обновление:
+
+    <span id="dashboard-updated-at">
+        —
+    </span>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+<script src="{{ url_for('static', path='/js/dashboard.js') }}"></script>
+
+{% endblock %}
